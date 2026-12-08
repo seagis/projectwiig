@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#171b20">
+<title>Bad Pitches — Sound Controller</title>
+<style>
+:root{color-scheme:dark;--bg:#171b20;--panel:#252b32;--line:#48525e;--text:#f3f3ef;--muted:#aab3bc;--accent:#d8bd83;--active:#303b40;--radius:15px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}button:disabled{opacity:.5;cursor:not-allowed}
+.app{min-height:100dvh;max-width:1600px;margin:0 auto;padding:clamp(12px,2vw,24px);display:flex;flex-direction:column;gap:14px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:clamp(23px,3vw,35px);letter-spacing:.025em;line-height:1.1;margin:0;font-weight:800}header p{color:var(--muted);font-size:13px;margin:4px 0 0}.header-actions{display:flex;gap:8px;align-items:center}.small-button{background:#303740;color:var(--text);border:1px solid #59626b;border-radius:9px;padding:10px 14px;min-height:44px}
+.status{font-size:13px;color:var(--muted);min-height:18px} .status.error{color:#f2a7a1}
+.stage{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(185px,1fr));gap:12px;min-height:min(61vh,600px)}
+.quad{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);min-width:0;display:flex;flex-direction:column;padding:clamp(12px,2vw,24px);gap:10px;transition:background-color .12s,border-color .12s;overflow:hidden}.quad.active{background:var(--active);border-color:var(--accent);box-shadow:inset 0 0 0 1px rgba(216,189,131,.28)}.quad.playing:before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--accent)}.quad:focus-within{border-color:#c2cbd4}
+.quad-top{display:flex;justify-content:space-between;align-items:start;gap:12px}.quad-num{font-size:clamp(34px,5.7vw,74px);font-weight:800;line-height:1;letter-spacing:-.055em}.chip{text-transform:uppercase;letter-spacing:.1em;font-size:11px;font-weight:800;color:#aeb8bf;border:1px solid #63707b;border-radius:6px;padding:5px 8px;white-space:nowrap}.active .chip{color:#f4dc9f;border-color:#ad9968}.filename{font-size:clamp(15px,1.8vw,21px);font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:auto}.filename.placeholder{color:var(--muted);font-weight:450}.main-action{border:1px solid #7a858d;background:#3a4650;color:white;border-radius:9px;min-height:46px;padding:9px 12px;font-weight:750;align-self:stretch}.active .main-action{background:#6a5a40;border-color:#a7926a}.track-bottom{display:flex;flex-direction:column;gap:7px}.time-row{display:flex;justify-content:space-between;color:#ccd2d7;font-size:13px;font-variant-numeric:tabular-nums}.seek{width:100%;height:23px;margin:0;accent-color:var(--accent);cursor:pointer}.file-row{display:flex;align-items:center;justify-content:space-between;gap:8px}.file-picker{font-size:12px;border:1px solid #717b85;color:var(--text);background:transparent;border-radius:8px;padding:8px 12px;cursor:pointer;min-height:40px;display:inline-flex;align-items:center}.file-picker:hover,.small-button:hover,.nav:hover,.master:hover{filter:brightness(1.17)}.file-input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}.type{color:var(--muted);font-size:12px}.rename-button{font-size:12px;border:1px solid #717b85;color:var(--text);background:transparent;border-radius:8px;padding:8px 12px;min-height:40px}.rename-button:disabled{opacity:.4}.rename-button:hover:not(:disabled){filter:brightness(1.17)}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}.nav{background:#454b53;border:1px solid #6a737d;color:#fff;min-height:73px;border-radius:12px;font-size:clamp(15px,2.2vw,23px);font-weight:800}.nav span{display:block;font-size:12px;letter-spacing:.06em;font-weight:500;color:#d6dbe0}.footer-controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.master{background:#6e6048;border:1px solid #ab956c;color:white;border-radius:10px;min-height:49px;font-weight:800;padding:10px 20px}.volume{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;margin-left:auto}.volume input{width:110px;accent-color:var(--accent)}.help{font-size:12px;color:var(--muted);margin:0}.help kbd{background:#303740;border:1px solid #606a73;border-radius:4px;padding:1px 5px;color:#e0e4e7}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:650px){.app{gap:10px;padding:10px}.stage{gap:8px;min-height:60vh;grid-template-rows:repeat(2,minmax(210px,1fr))}.quad{padding:11px;gap:7px;border-radius:10px}.quad-num{font-size:42px}.chip{font-size:9px;padding:4px}.filename{font-size:14px}.main-action{min-height:42px;font-size:14px}.file-picker{font-size:11px;padding:6px 8px}.type{display:none}.nav{min-height:60px}.footer-controls{gap:7px}.volume{margin-left:0;flex-basis:100%;justify-content:flex-start}.help{line-height:1.8}}
+@media(max-width:365px){.quad-num{font-size:34px}.stage{grid-template-rows:repeat(2,minmax(185px,1fr))}.file-picker{font-size:10px}.chip{letter-spacing:0}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+ <header><div><h1>BAD PITCHES</h1><p>Musical Improv · Four-Square Sound Controller</p></div><div class="header-actions"><button class="small-button" id="fullscreen" type="button">⛶ Full screen</button></div></header>
+ <div id="status" class="status" role="status" aria-live="polite">Load a song in each square to begin. Files stay on this device.</div>
+ <main id="stage" class="stage" aria-label="Four tracks"></main>
+ <section class="controls" aria-label="Rotation controls"><button id="ccw" type="button" class="nav">↶ Counterclockwise<span>← Left arrow · 1 → 4 → 3 → 2</span></button><button id="cw" type="button" class="nav">Clockwise ↷<span>Right arrow → · 1 → 2 → 3 → 4</span></button></section>
+ <section class="footer-controls" aria-label="Master controls"><button id="master" type="button" class="master">▶ Master Resume</button><button id="reset" type="button" class="small-button">↺ Reset All</button><button id="mute" type="button" class="small-button">Mute</button><label class="volume" for="volume">Volume <input id="volume" type="range" min="0" max="100" value="85" step="1"><span id="volume-label">85%</span></label></section>
+ <p class="help">Keys: <kbd>1</kbd>–<kbd>4</kbd> select · <kbd>←</kbd>/<kbd>→</kbd> rotate · <kbd>Space</kbd> pause/resume · <kbd>R</kbd> reset with confirmation. Tap a playing square to pause.</p>
+</div>
+<script>
+(()=>{'use strict';
+ const order=[0,1,2,3], stage=document.getElementById('stage'), status=document.getElementById('status');
+ const tracks=Array.from({length:4},(_,i)=>({number:i+1,audio:new Audio(),url:null,file:null,ready:false,ended:false,els:{}}));
+ let selected=null, playing=null, generation=0, masterVolume=.85, muted=false, lastStatus='';
+ const $=id=>document.getElementById(id);
+ const format=s=>{if(!Number.isFinite(s)||s<0)return '0:00';s=Math.floor(s);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
+ const message=(s,error=false)=>{if(lastStatus===s&&!error)return;lastStatus=s;status.textContent=s;status.classList.toggle('error',error)};
+ // Visual grid is 1 2 / 4 3, while the clockwise array remains 1 2 3 4.
+ for(const idx of [0,1,3,2]){
+  const t=tracks[idx],card=document.createElement('article');card.className='quad';card.dataset.track=idx;
+  card.innerHTML=`<div class="quad-top"><div class="quad-num">${t.number}</div><div class="chip" data-role="state">EMPTY</div></div><div class="filename placeholder" data-role="file" title="No file loaded">No song loaded</div><button type="button" class="main-action" data-role="action">▶ Play Square ${t.number}</button><div class="track-bottom"><div class="time-row"><span data-role="elapsed">0:00</span><span data-role="duration">0:00</span></div><input class="seek" data-role="seek" type="range" min="0" max="1000" value="0" step="1" aria-label="Seek song ${t.number}" disabled><div class="file-row"><label class="file-picker" for="file-${idx}">＋ Load / Replace</label><button class="rename-button" data-role="rename" type="button" disabled>Rename display</button></div></div><input class="file-input" id="file-${idx}" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac">`;
+  t.els={card,file:card.querySelector('[data-role=file]'),state:card.querySelector('[data-role=state]'),action:card.querySelector('[data-role=action]'),elapsed:card.querySelector('[data-role=elapsed]'),duration:card.querySelector('[data-role=duration]'),seek:card.querySelector('[data-role=seek]'),rename:card.querySelector('[data-role=rename]'),input:card.querySelector('input[type=file]')};
+  t.audio.preload='auto';t.audio.volume=masterVolume;
+  t.els.action.addEventListener('click',()=>activate(idx,true));
+  t.els.rename.addEventListener('click',()=>{if(!t.file)return;const next=prompt('Display name for Square '+t.number+' (leave blank to restore the original filename):',t.displayName||t.file.name);if(next===null)return;t.displayName=next.trim()||t.file.name;t.els.file.textContent=t.displayName;t.els.file.title='Original file: '+t.file.name;message('Square '+t.number+' label updated. Playback is unchanged.');});
+  // The non-control part of each square is also a big touch target.
+  card.addEventListener('click',e=>{if(e.target.closest('button,label,input'))return;activate(idx,true)});
+  t.els.input.addEventListener('change',e=>{const file=e.target.files?.[0];if(file)load(idx,file);e.target.value=''});
+  t.els.seek.addEventListener('input',()=>{if(!t.ready)return;const duration=t.audio.duration;if(Number.isFinite(duration)&&duration>0){try{t.audio.currentTime=duration*(Number(t.els.seek.value)/1000)}catch{}draw()}});
+  t.audio.addEventListener('play',()=>{if(playing!==idx)t.audio.pause()});
+  t.audio.addEventListener('loadedmetadata',()=>{t.ready=true;draw()});
+  t.audio.addEventListener('durationchange',draw);
+  t.audio.addEventListener('timeupdate',draw);
+  t.audio.addEventListener('canplay',draw);
+  t.audio.addEventListener('ended',()=>{t.ended=true;if(playing===idx){playing=null;message(`Square ${t.number} finished. Select it to replay from the start.`)}draw()});
+  t.audio.addEventListener('error',()=>{if(!t.file)return;if(playing===idx)playing=null;message(`Unable to play ${t.file.name}. Check that this browser supports the format.`,true);draw()});
+  stage.appendChild(card);
+ }
+ function draw(){
+  for(let i=0;i<4;i++){
+   const t=tracks[i],a=t.audio,e=t.els,has=!!t.file,active=selected===i,audible=playing===i&&!a.paused&&!a.ended;
+   e.card.classList.toggle('active',active);e.card.classList.toggle('playing',audible);
+   e.state.textContent=!has?'EMPTY':audible?'PLAYING':active?'SELECTED':a.ended?'FINISHED':'PAUSED';
+   e.action.textContent=!has?'＋ Load a song':audible?'❚❚ Pause':a.ended?'▶ Replay':'▶ Play / Resume';
+   const d=Number.isFinite(a.duration)?a.duration:0;e.elapsed.textContent=format(a.currentTime);e.duration.textContent=format(d);
+   e.seek.disabled=!has||!t.ready||!d;e.seek.value=d?Math.round(1000*a.currentTime/d):0;
+  }
+  const a=selected===null?null:tracks[selected].audio;
+  $('master').textContent=playing!==null&&!tracks[playing].audio.paused?'❚❚ Master Pause':'▶ Master Resume';
+  $('mute').textContent=muted?'Unmute':'Mute';
+ }
+ function pauseAll(){for(const t of tracks)t.audio.pause();playing=null}
+ function stop(){generation++;pauseAll();draw()}
+ async function activate(i,toggle=false){
+  const t=tracks[i];
+  if(!t.file){selected=i;stop();message(`Load an audio file into Square ${i+1} first.`);t.els.input.click();return}
+  if(toggle&&selected===i&&playing===i&&!t.audio.paused){stop();message(`Square ${i+1} paused at ${format(t.audio.currentTime)}.`);return}
+  // This counter invalidates pending play() promises from earlier, rapidly superseded selections.
+  const token=++generation;pauseAll();selected=i;t.ended=false;
+  if(t.audio.ended||(Number.isFinite(t.audio.duration)&&t.audio.currentTime>=t.audio.duration&&t.audio.duration>0))t.audio.currentTime=0;
+  playing=i;draw();message(`Switching to Square ${i+1}…`);
+  try{
+   await t.audio.play();
+   if(token!==generation||selected!==i||playing!==i){if(playing!==i)t.audio.pause();return}
+   // Ensure no other audio survives browser-side delayed play scheduling.
+   for(let j=0;j<4;j++)if(j!==i)tracks[j].audio.pause();
+   message(`Square ${i+1} playing · ${t.file.name}`);draw();
+  }catch(err){
+   if(token!==generation)return;
+   playing=null;draw();message(err?.name==='NotAllowedError'?'Tap the selected square to allow audio playback.':`Can't start Square ${i+1}: ${err?.message||'audio not ready'}.`,true);
+  }
+ }
+ function rotate(delta){const pos=selected===null?(delta>0?-1:0):selected;activate((pos+delta+4)%4,false)}
+ function master(){if(playing!==null&&!tracks[playing].audio.paused){stop();message(`All audio paused. Positions preserved.`)}else{let i=selected;if(i===null)i=tracks.findIndex(t=>t.file);if(i===-1){message('Load at least one song to begin.');return}activate(i,false)}}
+ function reset(){if(!confirm('Reset ALL four songs to 0:00? Uploaded files will remain loaded.'))return;stop();for(const t of tracks){try{t.audio.currentTime=0}catch{}t.ended=false}message('All tracks stopped and reset to 0:00. Files are still loaded.');draw()}
+ function load(i,file){const t=tracks[i];if(!file)return;
+  if(playing===i)stop();
+  t.audio.pause();if(t.url)URL.revokeObjectURL(t.url);
+  t.url=URL.createObjectURL(file);t.file=file;t.displayName=file.name;t.ready=false;t.ended=false;t.audio.src=t.url;t.audio.load();
+  t.els.file.textContent=file.name;t.els.file.title='Original file: '+file.name;t.els.file.classList.remove('placeholder');t.els.rename.disabled=false;
+  if(selected===null)selected=i;message(`Loaded ${file.name} in Square ${i+1}.`);draw();
+ }
+ $('cw').addEventListener('click',()=>rotate(1));$('ccw').addEventListener('click',()=>rotate(-1));$('master').addEventListener('click',master);$('reset').addEventListener('click',reset);
+ $('volume').addEventListener('input',e=>{masterVolume=Number(e.target.value)/100;for(const t of tracks)t.audio.volume=masterVolume;$('volume-label').textContent=`${Math.round(masterVolume*100)}%`});
+ $('mute').addEventListener('click',()=>{muted=!muted;for(const t of tracks)t.audio.muted=muted;draw()});
+ $('fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else message('Full-screen mode is not supported here.')}catch{message('Full-screen mode was blocked by the browser.',true)}});
+ document.addEventListener('fullscreenchange',()=>$('fullscreen').textContent=document.fullscreenElement?'⛶ Exit full screen':'⛶ Full screen');
+ document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+  const el=e.target;if(el instanceof Element&&(el.closest('input,textarea,select,[contenteditable="true"]')))return;
+  if(e.key==='ArrowRight'){e.preventDefault();rotate(1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();rotate(-1)}
+  else if(/^[1-4]$/.test(e.key)){e.preventDefault();activate(Number(e.key)-1,false)}
+  else if(e.key===' '||e.code==='Space'){e.preventDefault();master()}
+  else if(e.key.toLowerCase()==='r'){e.preventDefault();reset()}
+ });
+ window.addEventListener('beforeunload',()=>{for(const t of tracks)if(t.url)URL.revokeObjectURL(t.url)});
+ draw();
+})();
+</script>
+</body>
+</html>

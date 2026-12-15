@@ -10,6 +10,21 @@
 @media(max-width:760px){header{height:auto;min-height:72px;flex-wrap:wrap;padding:12px}.brand{font-size:23px}.main,.projector .main{grid-template-columns:1fr;padding:12px;min-height:0}.header-actions{gap:5px}.header-actions button{font-size:12px}.panel-head{padding:13px}.dice-stage{min-height:250px}.big{font-size:125px}.projector .dice-stage{min-height:270px}.projector .big{font-size:150px}.projector header{height:auto;min-height:76px}.projector .brand-sub{font-size:9px}.projector .show-title{font-size:14px}.footer{padding:0 12px 12px}.add-form{grid-template-columns:minmax(90px,1fr) 63px 60px auto}.tracker-tools{padding:10px}.roster{padding:7px}.character{padding:8px 6px;grid-template-columns:46px minmax(0,1fr) auto}.character.active{padding:7px 5px}.init-box input{width:45px}.hp-grid{gap:2px}.hp-controls{gap:3px}.name{font-size:16px}.hp-value{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 .big.long-result{font-size:clamp(80px,8vw,132px)}.projector .big.long-result{font-size:clamp(100px,14vw,250px)}
+
+/* The dice tray is a self-contained, real-time 3D canvas. */
+.dice-stage{background:radial-gradient(ellipse at 50% 42%,#502624 0%,#281819 49%,#130e10 86%)}
+.dice-stage:before,.dice-stage:after{transform:none;border-radius:14px;width:92%;height:86%;border:1px solid #af6b5740;box-shadow:inset 0 0 28px #0005}
+.dice-stage:after{width:88%;height:80%;border-color:#e8a3771b;box-shadow:none}
+.dice-stage.rolling{background:radial-gradient(ellipse at 50% 35%,#794c37 0%,#43251c 70%,#231613 100%)}
+.dice-stage.rolling:before{background:repeating-linear-gradient(96deg,#2d17150d 0 2px,transparent 2px 9px,#d1814b0a 10px 11px,transparent 11px 27px),repeating-linear-gradient(0deg,#00000018 0 2px,transparent 2px 72px);border-color:#bb805963}
+#diceCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0;transition:opacity .14s}
+.dice-stage.rolling #diceCanvas{opacity:1}
+.dice-stage.rolling .big{visibility:hidden;animation:none}
+.dice-stage .die-label,.dice-stage .roll-note{z-index:3}
+.dice-stage.rolling .die-label,.dice-stage.rolling .roll-note{text-shadow:0 2px 10px #180b08,0 1px 2px #000}
+.dice-stage.rolling .roll-note{color:#ffe3b4}
+@media(prefers-reduced-motion:reduce){#diceCanvas{display:none!important}.dice-stage.rolling .big{visibility:visible}}
+
 </style>
 </head>
 <body>
@@ -21,7 +36,7 @@
 <main class="main">
 <section class="panel dice-panel" aria-label="Dice roller">
 <div class="panel-head"><h2>Dice rolls</h2><small class="operator" id="rollStatus">Ready to roll</small></div>
-<div id="diceStage" class="dice-stage" role="status" aria-live="polite"><div id="dieLabel" class="die-label">Awaiting roll</div><div id="result" class="big">—</div><div id="rollNote" class="roll-note">The dice decide.</div></div>
+<div id="diceStage" class="dice-stage" role="status" aria-live="polite"><canvas id="diceCanvas" aria-hidden="true"></canvas><div id="dieLabel" class="die-label">Awaiting roll</div><div id="result" class="big">—</div><div id="rollNote" class="roll-note">The dice decide.</div></div>
 <div class="dice-controls operator">
 <div id="diceButtons" class="dice-grid"></div>
 <div class="form-row">
@@ -67,7 +82,85 @@ function numeric(value,min,max,fallback){if(value===''||value==null)return fallb
 function rand(sides){if(window.crypto?.getRandomValues){const a=new Uint32Array(1),limit=4294967296-(4294967296%sides);do{crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%sides+1}return Math.floor(Math.random()*sides)+1}
 function make(tag,cls,txt){let n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
 function btn(txt,action,id,title,cls){let b=make('button',cls,txt);b.type='button';b.dataset.action=action;b.dataset.id=id;if(title){b.title=title;b.setAttribute('aria-label',title)}return b}
-function setRollUI(){let r=state.roll,stage=$('diceStage');stage.classList.toggle('rolling',!!r?.pending);stage.classList.toggle('critical',!!r&&!r.pending&&r.sides===20&&r.count===1&&r.values[0]===20);stage.classList.toggle('low',!!r&&!r.pending&&r.sides===20&&r.count===1&&r.values[0]===1);
+
+/* Convex polyhedra, lit and projected in software; no CDN or WebGL needed. */
+const rollLength=1450;
+const diceCanvas=$('diceCanvas'), diceCtx=diceCanvas.getContext('2d');
+const vadd=(a,b)=>a.map((x,i)=>x+b[i]), vsub=(a,b)=>a.map((x,i)=>x-b[i]), vmul=(a,s)=>a.map(x=>x*s), dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], unit=a=>vmul(a,1/(Math.hypot(...a)||1));
+const center=vs=>vmul(vs.reduce(vadd,[0,0,0]),1/vs.length);
+function hull(verts){
+  const faces=[], used=new Set(), eps=.0001;
+  for(let i=0;i<verts.length-2;i++)for(let j=i+1;j<verts.length-1;j++)for(let k=j+1;k<verts.length;k++){
+    let n=cross(vsub(verts[j],verts[i]),vsub(verts[k],verts[i]));if(Math.hypot(...n)<eps)continue;n=unit(n);
+    let ds=verts.map(v=>dot(vsub(v,verts[i]),n));if(ds.some(x=>x>eps)&&ds.some(x=>x< -eps))continue;
+    if(ds.some(x=>x>eps))n=vmul(n,-1);
+    let ids=ds.map((x,l)=>Math.abs(x)<eps?l:-1).filter(x=>x>=0), key=ids.join(',');if(used.has(key))continue;used.add(key);
+    let c=center(ids.map(x=>verts[x])),u=unit(vsub(verts[ids[0]],c)),v=cross(n,u);
+    ids.sort((a,b)=>Math.atan2(dot(vsub(verts[a],c),v),dot(vsub(verts[a],c),u))-Math.atan2(dot(vsub(verts[b],c),v),dot(vsub(verts[b],c),u)));
+    faces.push({ids,n});
+  }return faces;
+}
+const phi=(1+Math.sqrt(5))/2;
+const ico=[];for(let a of [-1,1])for(let b of [-phi,phi])ico.push([0,a,b],[a,b,0],[b,0,a]);
+const anti=[];for(let i=0;i<10;i++){let ang=i*Math.PI/5;anti.push([Math.cos(ang),Math.sin(ang),i%2?.63:-.63])}
+function dual(verts){return hull(verts).map(f=>vmul(f.n,1/dot(f.n,verts[f.ids[0]])))}
+const rawDice={4:[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]],6:[],8:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],10:dual(anti),12:dual(ico),20:ico};
+for(let a of [-1,1])for(let b of [-1,1])for(let c of [-1,1])rawDice[6].push([a,b,c]);
+const mesh={};Object.keys(rawDice).forEach(k=>{const vs=rawDice[k],scale=Math.max(...vs.map(v=>Math.hypot(...v))),verts=vs.map(v=>vmul(v,1/scale));mesh[k]={verts,faces:hull(verts)}});
+function rotate(v,x,y,z){let[a,b,c]=v;let co=Math.cos(x),si=Math.sin(x);[b,c]=[b*co-c*si,b*si+c*co];co=Math.cos(y);si=Math.sin(y);[a,c]=[a*co+c*si,-a*si+c*co];co=Math.cos(z);si=Math.sin(z);return[a*co-b*si,a*si+b*co,c]}
+const easeOut=t=>1-Math.pow(1-t,3);
+let trayFrame=0,trayKey=null;
+function stopTray(){if(trayFrame)cancelAnimationFrame(trayFrame);trayFrame=0;trayKey=null;diceCtx?.clearRect(0,0,diceCanvas.width,diceCanvas.height)}
+function trayDraw(r){
+ if(!diceCtx||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(!r?.pending){stopTray();return;}
+ const key=r.startedAt||('legacy-'+r.sides);if(trayKey===key)return;stopTray();trayKey=key;
+ const started=r.startedAt||Date.now(),percentile=r.sides===100,type=percentile?10:(mesh[r.sides]?r.sides:20),model=mesh[type];
+ const visible=Math.min(percentile?4:3,percentile?r.count*2:r.count);
+ const seed=(i,k)=>{let x=Math.sin((started%100000)*.013+(i+1)*83.719+k*21.13)*43758.5453;return x-Math.floor(x)};
+ function draw(){
+   if(trayKey!==key)return;
+   const W=diceCanvas.clientWidth,H=diceCanvas.clientHeight,dpr=Math.min(2,window.devicePixelRatio||1);if(!W||!H){trayFrame=requestAnimationFrame(draw);return;}
+   if(diceCanvas.width!==Math.round(W*dpr)||diceCanvas.height!==Math.round(H*dpr)){diceCanvas.width=Math.round(W*dpr);diceCanvas.height=Math.round(H*dpr)}
+   diceCtx.setTransform(dpr,0,0,dpr,0,0);diceCtx.clearRect(0,0,W,H);
+   const t=Math.max(0,Math.min(1,(Date.now()-started)/rollLength)),motion=Math.min(1,t/.83),p=easeOut(motion),spin=easeOut(motion),size=Math.min(W/(visible===1?3.4:visible*2.55),H*.24,150);
+   for(let n=0;n<visible;n++){
+     const offset=(n-(visible-1)/2)*size*2.05, direction=n%2===0?1:-1;
+     const cx=W*.5+offset+direction*(1-p)*W*.32, baseY=H*.55+(n%2?1:-1)*size*.13;
+     const bounce=Math.abs(Math.sin(motion*Math.PI*4.7))*Math.pow(1-motion,1.7)*size*.98;
+     const cy=baseY-bounce;
+     diceCtx.save();
+     diceCtx.fillStyle='rgba(0,0,0,'+(.36*(1-.5*bounce/size))+')';
+     diceCtx.beginPath();diceCtx.ellipse(cx+size*.1,baseY+size*.64,size*(.77+.12*bounce/size),size*.20,0,0,Math.PI*2);diceCtx.fill();
+     const zStart=seed(n,1)*4,xStart=.3+seed(n,2)*2,yStart=.4+seed(n,4)*3;
+     const value=percentile?(r.values[Math.floor(n/2)]||100)%100:r.values[n];
+     const finalIndex=percentile?(n%2?value%10:Math.floor(value/10)):mesh[r.sides]?(value||1)-1:0;
+     const norm=model.faces[finalIndex%model.faces.length].n;
+     const endX=Math.atan2(norm[1],norm[2]),endY=-Math.atan2(norm[0],Math.hypot(norm[1],norm[2])),endZ=seed(n,1)*2-.9;
+     const rot=[xStart+(endX+Math.PI*4-xStart)*spin,yStart+(endY+Math.PI*(seed(n,5)>.5?6:4)-yStart)*spin,zStart+(endZ+direction*Math.PI*2-zStart)*spin];
+     const pts=model.verts.map(v=>rotate(v,...rot));
+     function project(v){const perspective=4/(4-v[2]);return[cx+v[0]*size*perspective,cy+v[1]*size*perspective]}
+     const faces=model.faces.map((f,i)=>({i,ids:f.ids,n:rotate(f.n,...rot),c:center(f.ids.map(id=>pts[id]))})).filter(f=>f.n[2]>.015).sort((a,b)=>a.c[2]-b.c[2]);
+     const light=unit([-.55,-.7,1]);
+     faces.forEach(f=>{
+       const lit=Math.max(0,dot(f.n,light)), shade=.32+.68*lit;
+       const palette=n%2===0?[211,44,53]:[218,158,72],rgb=palette.map(c=>Math.round(c*shade));
+       const poly=f.ids.map(id=>project(pts[id]));diceCtx.beginPath();poly.forEach((a,i)=>i?diceCtx.lineTo(...a):diceCtx.moveTo(...a));diceCtx.closePath();
+       const g=diceCtx.createLinearGradient(cx-size,cy-size,cx+size,cy+size);g.addColorStop(0,'rgb('+rgb.map(v=>Math.min(255,v+22)).join(',')+')');g.addColorStop(1,'rgb('+rgb.map(v=>Math.max(0,v-13)).join(',')+')');diceCtx.fillStyle=g;diceCtx.fill();
+       diceCtx.strokeStyle='rgba(255,221,181,'+(.18+.38*lit)+')';diceCtx.lineWidth=Math.max(1,size*.013);diceCtx.stroke();
+       if(f.n[2]>.32){
+         const faceC=project(f.c), faceSize=Math.min(...poly.map(pt=>Math.hypot(pt[0]-faceC[0],pt[1]-faceC[1])));
+         const label=percentile?(n%2?String(f.i%10):String((f.i%10)*10).padStart(2,'0')):mesh[r.sides]?String(f.i+1):'D'+r.sides;
+         diceCtx.font='bold '+Math.max(8,Math.min(size*.34,faceSize*.85))+'px Arial,sans-serif';diceCtx.textAlign='center';diceCtx.textBaseline='middle';diceCtx.fillStyle=n%2===0?'#fff4dc':'#21130d';diceCtx.shadowColor='#180808';diceCtx.shadowBlur=n%2===0?2:0;diceCtx.fillText(label,...faceC);diceCtx.shadowBlur=0;
+       }
+     });diceCtx.restore();
+   }
+   if(t<1)trayFrame=requestAnimationFrame(draw);else trayFrame=0;
+ }
+ draw();
+}
+
+function setRollUI(){let r=state.roll,stage=$('diceStage');stage.classList.toggle('rolling',!!r?.pending);trayDraw(r);stage.classList.toggle('critical',!!r&&!r.pending&&r.sides===20&&r.count===1&&r.values[0]===20);stage.classList.toggle('low',!!r&&!r.pending&&r.sides===20&&r.count===1&&r.values[0]===1);
 $('dieLabel').textContent=r?(r.count===1?'D'+r.sides:r.count+'D'+r.sides)+(r.mod?(r.mod>0?' + ':' − ')+Math.abs(r.mod):''):'Awaiting roll';
 $('result').textContent=r?(r.pending?'…':String(r.total)):'—';
 $('rollNote').textContent=!r?'The dice decide.':r.pending?'Rolling…':r.sides===20&&r.count===1&&r.values[0]===20?'NATURAL 20!':r.sides===20&&r.count===1&&r.values[0]===1?'NATURAL 1!':r.count>1||r.mod?'Dice: '+r.values.join(' + ')+(r.mod?(r.mod>0?' + ':' − ')+Math.abs(r.mod):''):'';
@@ -75,7 +168,7 @@ $('rollStatus').textContent=r?.pending?'Rolling…':'Ready to roll';
 $('result').classList.toggle('long-result',String(r?.total??'').length>=4);
 const hist=$('history');hist.replaceChildren();if(!state.history.length)hist.append(make('span','empty','No rolls yet'));else state.history.slice(0,6).forEach(h=>{let chip=make('span','history-chip',h.count+'D'+h.sides+(h.mod?(h.mod>0?'+':'')+h.mod:'' )+' → ');chip.append(make('strong','',String(h.total)));hist.append(chip)});
 }
-function roll(sides){if(projection||rolling)return;sides=numeric(sides,4,100,20);const count=numeric($('quantity').value,1,20,1),mod=numeric($('modifier').value,-100,100,0);$('quantity').value=count;$('modifier').value=mod;const values=Array.from({length:count},()=>rand(sides));const total=values.reduce((a,b)=>a+b,mod);const finished={sides,count,mod,values,total,pending:false};rolling=true;state.roll={sides,count,mod,pending:true,values:[]};save();setRollUI();const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;timer=setTimeout(()=>{rolling=false;state.roll=finished;state.history.unshift(finished);state.history=state.history.slice(0,20);save();setRollUI()},reduce?0:600)}
+function roll(sides){if(projection||rolling)return;sides=numeric(sides,4,100,20);const count=numeric($('quantity').value,1,20,1),mod=numeric($('modifier').value,-100,100,0);$('quantity').value=count;$('modifier').value=mod;const values=Array.from({length:count},()=>rand(sides));const total=values.reduce((a,b)=>a+b,mod);const finished={sides,count,mod,values,total,pending:false};rolling=true;state.roll={sides,count,mod,pending:true,values,startedAt:Date.now()};save();setRollUI();const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;timer=setTimeout(()=>{rolling=false;state.roll=finished;state.history.unshift(finished);state.history=state.history.slice(0,20);save();setRollUI()},reduce?0:rollLength)}
 function updateCharacter(id,key,value){const c=state.characters.find(c=>c.id===id);if(!c)return;c[key]=value;save()}
 function drawRoster(){const target=$('roster');target.replaceChildren();target.dataset.count=state.characters.length>7?'many':'few';$('round').textContent='Round '+state.round;$('count').textContent=state.characters.length+' character'+(state.characters.length===1?'':'s');$('nextTurn').disabled=!state.characters.length;$('prevTurn').disabled=!state.characters.length;if(!state.characters.length){target.append(make('div','roster-empty',projection?'Awaiting characters':'Add your cast and enemies to start the encounter.'));return}
 state.characters.forEach(c=>{const active=state.active===c.id,row=make('div','character'+(active?' active':'')+(c.hp===0?' zero':c.hp<=Math.ceil(c.max/3)?' wounded':''));row.dataset.id=c.id;let init=make('div','init-box');init.append(make('label','','INIT'));if(projection)init.append(make('div','score',String(c.init)));else{let score=make('input');score.type='number';score.min=-99;score.max=999;score.value=c.init;score.setAttribute('aria-label','Initiative for '+c.name);score.addEventListener('input',()=>{if(score.value!=='')updateCharacter(c.id,'init',numeric(score.value,-99,999,0))});score.addEventListener('change',()=>score.value=c.init);init.append(score)}row.append(init);

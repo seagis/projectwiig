@@ -21,6 +21,88 @@
     @media(max-width:940px){.hero{grid-template-columns:1fr}.heroArt{display:none}.summary{grid-template-columns:repeat(2,1fr)}.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:620px){.wrap{width:calc(100% - 32px)}.top{padding:16px 0}.topright{gap:6px}.hero{padding:30px 0 22px}h1{font-size:52px}.hero p{font-size:15px}.park-tabs{grid-template-columns:repeat(2,1fr);gap:8px}.park-tab{min-height:70px;padding:10px 12px}.summary{gap:8px}.stat{padding:13px;min-height:97px}.stat-value{font-size:28px}.stat-value.small{font-size:18px}.results{grid-template-columns:1fr}.tools{align-items:stretch}.tools-left,.tools-right{width:100%}.input{flex:1;width:0}.ride{min-height:101px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.park-tab{transition:none}}
+
+    /* Second-generation view modes: a scannable app-style list and an original hotel-inspired ticket screen. */
+    [hidden]{display:none!important}
+    .viewbar{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;padding:3px 0 19px}
+    .viewhint{font:800 11px/1.4 system-ui,sans-serif;letter-spacing:.15em;color:var(--muted);text-transform:uppercase}
+    .viewbuttons{display:flex;align-items:center;gap:5px;padding:5px;border:1px solid var(--line);background:#172532;border-radius:12px}
+    .view-option{border:0;border-radius:8px;color:var(--muted);padding:10px 14px;background:transparent;font-size:13px;font-weight:700;white-space:nowrap}
+    .view-option:hover{color:var(--ink);background:#263746}
+    .view-option[aria-pressed="true"]{color:#13202a;background:var(--gold)}
+    .ride-art{display:grid;place-items:center;align-self:center;flex-shrink:0;width:49px;height:49px;border:1px solid rgba(255,255,255,.25);border-radius:50%;font-size:23px;background:radial-gradient(circle at 28% 25%,#668ca3,#31495c 46%,#1c2d3b 90%);box-shadow:inset 0 0 20px #243b4c}
+    .ride .ridebody .parkname{display:none}
+    .ride .list-wait{display:none}
+    .results.list-view{display:flex;flex-direction:column;gap:0;max-width:950px;margin:auto;padding:4px 0 45px}
+    .list-view .ride{display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:center;gap:19px;min-height:126px;background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:17px 36px 17px 8px;overflow:visible}
+    .list-view .ride::before{display:none}
+    .list-view .ride-art{width:81px;height:81px;font-size:37px;border:2px solid rgba(255,255,255,.18)}
+    .list-view .ride-name{font-size:clamp(16px,2vw,23px);margin-bottom:3px;letter-spacing:-.02em}
+    .list-view .ride .ridebody .parkname{display:block;font-size:13px;color:var(--muted);line-height:1.3;margin-bottom:6px}
+    .list-view .ride .list-wait{display:block;font-size:17px;line-height:1.35;color:var(--ink)}
+    .list-view .ride .list-wait strong{font-weight:800;font-size:23px}
+    .list-view .ride .statusline{display:none}
+    .list-view .ride .wait{margin-top:10px;min-width:94px}
+    .list-view .ride .star{right:0;top:15px}
+    .hotel-stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;min-height:min(63vw,610px);overflow:hidden;background:radial-gradient(ellipse at 50% 12%,rgba(255,255,255,.35),transparent 66%),linear-gradient(145deg,#c3cdd2,#879eaf);border:1px solid var(--line);border-radius:16px;margin:13px 0 24px;padding:39px 20px 72px;color:#1e3040}
+    .hotel-stage::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.40;background:repeating-conic-gradient(from 45deg at 50% 50%,transparent 0deg 25deg,rgba(255,255,255,.55) 26deg 44deg,rgba(59,84,108,.2) 45deg 69deg,transparent 70deg 90deg);background-size:75px 75px}
+    .hotel-stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(12,21,30,.0) 60%,rgba(20,42,61,.3))}
+    .hotel-kicker{font-size:12px;font-weight:850;letter-spacing:.25em;color:#284b5d;text-align:center;text-shadow:0 1px #ffffff90;margin-bottom:19px}
+    .ticket-zone{position:relative;display:flex;align-items:center;justify-content:center;width:min(100%,775px);min-height:360px}
+    .slip{position:absolute;width:min(365px,65%);height:290px;border-radius:7px;box-shadow:0 10px 30px #253c4a45}
+    .slip.first{background:#f1bd6c;transform:translate(-55px,-7px) rotate(-11deg)}
+    .slip.second{background:#66be9e;transform:translate(46px,1px) rotate(10deg)}
+    .slip.third{background:#e89a9a;transform:translate(2px,2px) rotate(-6deg)}
+    .ticket{position:relative;background:#fbfcfa;min-height:315px;width:min(375px,75%);box-shadow:0 11px 28px rgba(13,30,44,.26);border:1px solid #d0d5d3;display:flex;flex-direction:column;align-items:center;text-align:center;transform:rotate(1deg)}
+    .ticket-top{width:100%;min-height:82px;padding:15px 10px 12px;background:#4aaec7;color:#fff;display:grid;place-items:center;gap:2px;font-size:12px;font-weight:800;letter-spacing:.1em}
+    .ticket-top small{font-size:10px;font-weight:500;opacity:.85;letter-spacing:.2em}
+    .ticket-middle{padding:14px 15px 2px;display:flex;align-items:center;justify-content:center;min-height:55px;font-size:16px;font-weight:850;line-height:1.2;max-width:100%}
+    .ticket-rule{width:calc(100% - 28px);border-top:2px dashed #ccd1d2;margin:5px}
+    .ticket-label{font-size:11px;font-weight:800;letter-spacing:.16em;color:#64727c;margin-top:12px}
+    .ticket-number{font:700 clamp(72px,12vw,111px)/.95 Georgia,serif;letter-spacing:-.07em;color:#152532}
+    .ticket-unit{font-weight:800;letter-spacing:.24em;font-size:11px;margin-bottom:13px;color:#324a58}
+    .ticket-status{padding:8px 12px;margin-bottom:14px;color:#5b6b73;font-size:11px}
+    .hotel-medallion{position:absolute;right:0;top:50%;transform:translate(0,-40%);width:clamp(100px,17vw,155px);height:clamp(100px,17vw,155px);border:9px solid #c0e36c;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#32463b;color:#d5fa77;box-shadow:0 3px 0 8px #637c53,0 12px 27px #122b3c70;font-size:34px;font-weight:850;letter-spacing:-.05em}
+    .hotel-medallion small{display:block;font-size:10px;letter-spacing:.07em;color:#d1e5b6}
+    .hotel-bottom{position:absolute;bottom:0;left:0;right:0;background:#274e84;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#fff;box-shadow:inset 0 3px #547eae}
+    .hotel-bottom button{border:1px solid #9fb6df;border-radius:7px;background:#153d73;color:#fff;font-weight:750;padding:9px 14px;font-size:13px}
+    .hotel-bottom button:hover:not(:disabled){background:#315a8c}
+    .hotel-bottom span{color:#dbe8fa;font-size:12px;text-align:center}
+    .hotel-stage .hotel-empty{font-weight:700}
+    body.hotel-mode .hero,body.hotel-mode .summary{display:none}
+    body.hotel-mode .parkhead{margin-top:25px}
+    body.hotel-mode .results{display:none}
+    body.hotel-mode .tools-left{display:none}
+    body.hotel-mode .feedline{margin-top:15px}
+    body.hotel-mode .hotel-stage{min-height:580px}
+    body.display-mode.hotel-mode .top,body.display-mode.hotel-mode .parkhead,body.display-mode.hotel-mode .park-tabs,body.display-mode.hotel-mode .viewbar,body.display-mode.hotel-mode .footer{display:none}
+    body.display-mode.hotel-mode .wrap{width:100%;max-width:none}
+    body.display-mode.hotel-mode .hotel-stage{margin:0;border:0;border-radius:0;min-height:calc(100vh - 38px);height:calc(100dvh - 38px)}
+    body.display-mode.hotel-mode .feedline{margin:0;background:#162534;padding:10px 22px;min-height:38px;color:#d3e5ee}
+    body.display-mode.hotel-mode .tools{display:flex}
+    @media(max-width:720px){
+      .viewbar{align-items:flex-start;flex-direction:column}
+      .viewbuttons{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+      .view-option{padding:10px 5px;font-size:12px}
+      .list-view .ride{grid-template-columns:58px minmax(0,1fr) auto;gap:11px;min-height:115px;padding:12px 29px 12px 0}
+      .list-view .ride-art{width:57px;height:57px;font-size:25px}
+      .list-view .ride-name{font-size:16px}
+      .list-view .ride .list-wait{font-size:14px}
+      .list-view .ride .list-wait strong{font-size:18px}
+      .list-view .ride .wait{min-width:60px;padding:7px 5px}
+      .list-view .ride .wait b{font-size:23px}
+      .list-view .ride .wait span{font-size:9px}
+      .hotel-stage{min-height:490px;padding:38px 7px 70px}
+      .ticket-zone{min-height:335px}
+      .slip{width:72%;height:250px}
+      .slip.first{transform:translate(-25px,-6px) rotate(-10deg)}
+      .slip.second{transform:translate(15px,-2px) rotate(8deg)}
+      .ticket{width:76%;min-height:295px}
+      .hotel-medallion{width:94px;height:94px;font-size:25px;border-width:6px;right:2px;top:72%;transform:translateY(-30%)}
+      .hotel-bottom{padding:8px}
+      .hotel-bottom button{padding:8px;font-size:11px}
+      body.hotel-mode .hotel-stage{min-height:490px}
+    }
   </style>
 </head>
 <body>
@@ -46,6 +128,15 @@
           <button class="park-tab" type="button" role="tab" data-park="hs" aria-selected="false"><span class="tabname">Hollywood Studios</span><span class="tabmeta" data-count="hs">Checking feed…</span></button>
           <button class="park-tab" type="button" role="tab" data-park="ak" aria-selected="false"><span class="tabname">Animal Kingdom</span><span class="tabmeta" data-count="ak">Checking feed…</span></button>
         </div>
+
+        <div class="viewbar" aria-label="Display styles">
+          <span class="viewhint">Inspired by the parks · Pick a way to look</span>
+          <div class="viewbuttons" role="group" aria-label="Select attraction view">
+            <button type="button" class="view-option" data-view="list" aria-pressed="true">☰ Wait list</button>
+            <button type="button" class="view-option" data-view="board" aria-pressed="false">▦ Dashboard</button>
+            <button type="button" class="view-option" data-view="hotel" aria-pressed="false">▣ Hotel screen</button>
+          </div>
+        </div>
         <div class="summary" aria-label="Selected park summary">
           <div class="stat"><div class="stat-label">Currently viewing</div><strong id="currentPark" class="stat-value small">Magic Kingdom</strong><div class="stat-detail">Standby waits &amp; ride status</div></div>
           <div class="stat"><div class="stat-label">Operating</div><strong id="openCount" class="stat-value">—</strong><div class="stat-detail">Reported attractions</div></div>
@@ -67,6 +158,29 @@
           </div>
         </div>
         <div id="feedStatus" class="feedline" role="status" aria-live="polite"><span class="led warn" aria-hidden="true"></span><strong>Connecting to attraction feed…</strong></div>
+
+        <section class="hotel-stage" id="hotelStage" aria-label="Featured attraction hotel-style display" hidden>
+          <div class="hotel-kicker">PARK SIGNAL · A WINDOW INTO THE PARKS</div>
+          <div class="ticket-zone">
+            <div class="slip first" aria-hidden="true"></div><div class="slip second" aria-hidden="true"></div><div class="slip third" aria-hidden="true"></div>
+            <div class="ticket">
+              <div class="ticket-top"><span id="showcasePark">Magic Kingdom</span><small>PROJECT WIIG · PARK SIGNAL</small></div>
+              <div class="ticket-middle" id="showcaseRide">Connecting to the park…</div>
+              <div class="ticket-rule"></div>
+              <div class="ticket-label">POSTED STANDBY WAIT</div>
+              <div class="ticket-number" id="showcaseWait">—</div>
+              <div class="ticket-unit">MINUTES</div>
+              <div class="ticket-status" id="showcaseStatus">No estimated wait has been loaded.</div>
+            </div>
+            <div class="hotel-medallion" aria-hidden="true"><span id="showcaseBadge">MK</span><small>MAGIC AWAITS</small></div>
+          </div>
+          <div class="hotel-bottom">
+            <button type="button" id="previousRide" aria-label="Previous featured ride">‹ Previous</button>
+            <span id="showcasePosition" aria-live="polite">Waiting for data</span>
+            <button type="button" id="nextRide" aria-label="Next featured ride">Next ›</button>
+            <button type="button" id="hopPark" aria-label="Change to next park">Park hop ↗</button>
+          </div>
+        </section>
         <div id="results" class="results" aria-label="Attraction wait times" aria-live="off">
           <div class="empty"><h3>One moment of anticipation…</h3><p>Requesting the latest park information. There are no sample or invented wait times on this board.</p></div>
         </div>
@@ -86,13 +200,13 @@
       {key:'hs',name:'Hollywood Studios',id:'288747d1-8b4f-4a64-867e-ea7c9b27bad8',color:'#f6cf9b'},
       {key:'ak',name:'Animal Kingdom',id:'1c84a229-8862-4648-9c71-378ddd2c7693',color:'#a4dab7'}
     ];
-    const REFRESH_MS=5*60*1000, ROTATE_MS=25*1000, CACHE_KEY='pw-park-signal-cache-v1', STAR_KEY='pw-park-signal-favorites-v1';
+    const REFRESH_MS=5*60*1000, ROTATE_MS=25*1000, FEATURE_MS=17*1000, CACHE_KEY='pw-park-signal-cache-v1', STAR_KEY='pw-park-signal-favorites-v1', VIEW_KEY='pw-park-signal-view-v2';
     const $=id=>document.getElementById(id);
     const store=()=>{try{return window.localStorage}catch{return null}};
     const safeLoad=(key,fallback)=>{try{const value=store()?.getItem(key);return value?JSON.parse(value):fallback}catch{return fallback}};
     const safeSave=(key,obj)=>{try{store()?.setItem(key,JSON.stringify(obj))}catch{}};
     const states=Object.fromEntries(PARKS.map(p=>[p.key,{items:null,updated:0,error:'',loading:false}]));
-    let selected='mk', favorites=new Set(Array.isArray(safeLoad(STAR_KEY,[]))?safeLoad(STAR_KEY,[]):[]), onlyStars=false,cycling=false,full=false,refreshing=false;
+    let selected='mk', favorites=new Set(Array.isArray(safeLoad(STAR_KEY,[]))?safeLoad(STAR_KEY,[]):[]), onlyStars=false,cycling=false,full=false,refreshing=false,view=['board','list','hotel'].includes(safeLoad(VIEW_KEY,'list'))?safeLoad(VIEW_KEY,'list'):'list',featuredIndex=0;
     const clockFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
     const updateFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
     function updateClock(){ $('orlandoClock').textContent='Orlando · '+clockFmt.format(new Date()); }
@@ -126,20 +240,64 @@
       if(s.error){const span=document.createElement('span');span.textContent=' · '+s.error;line.append(span);}
     }
     function el(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
+
+    function rideGlyph(name){
+      const n=name.toLowerCase();
+      if(/space|cosmic|galaxy|star|orbit|mission|rocket|tron/.test(n))return '✦';
+      if(/mountain|railway|train|mine|runaway/.test(n))return '◈';
+      if(/cruise|river|boat|pirate|sea|frozen/.test(n))return '≈';
+      if(/mansion|tower|terror|twilight|phantom/.test(n))return '♜';
+      if(/safari|jungle|expedition|dinosaur|everest/.test(n))return '❋';
+      if(/flight|soarin|sky|aerial|test track/.test(n))return '➤';
+      return '✧';
+    }
+    function featurePool(){
+      return availableEntries(selected).filter(r=>r.status==='OPERATING'&&r.wait!==null)
+        .sort((a,b)=>Number(favorites.has(b.id))-Number(favorites.has(a.id))||a.name.localeCompare(b.name));
+    }
+    function renderShowcase(){
+      const stage=$('hotelStage');stage.hidden=view!=='hotel';
+      if(view!=='hotel')return;
+      const park=PARKS.find(p=>p.key===selected),pool=featurePool();
+      const item=pool.length?pool[((featuredIndex%pool.length)+pool.length)%pool.length]:null;
+      $('showcasePark').textContent=park.name.toUpperCase();
+      $('showcaseBadge').textContent=({mk:'MK',epcot:'EP',hs:'HS',ak:'AK'})[selected];
+      $('showcaseRide').textContent=item?item.name:(states[selected].items?'No posted standby waits right now':'Awaiting live ride information');
+      $('showcaseWait').textContent=item?String(item.wait):'—';
+      $('showcaseStatus').textContent=item?'Estimated wait · '+statusText(item):(states[selected].error?'Live feed unavailable; waits not guessed':'No operating rides with posted standby waits');
+      $('showcasePosition').textContent=item?(((featuredIndex%pool.length)+pool.length)%pool.length+1)+' of '+pool.length+' attractions':'No current attraction selected';
+      $('previousRide').disabled=pool.length<2;
+      $('nextRide').disabled=pool.length<2;
+    }
+    function featureStep(delta){
+      const pool=featurePool();
+      if(pool.length<2)return;
+      featuredIndex=(featuredIndex+delta+pool.length)%pool.length;
+      renderShowcase();
+    }
+    function setView(next){
+      if(!['board','list','hotel'].includes(next))return;
+      view=next;featuredIndex=0;safeSave(VIEW_KEY,view);render();
+    }
     function renderCard(ride){
       const article=el('article','ride'+(favorites.has(ride.id)?' favorite':''));article.setAttribute('aria-label',ride.name);
-      const body=el('div','ridebody'),title=el('h3','ride-name',ride.name),sub=el('span','statusline',statusText(ride));
-      body.append(title,sub);
+      const art=el('div','ride-art',rideGlyph(ride.name));art.setAttribute('aria-hidden','true');
+      const body=el('div','ridebody'),title=el('h3','ride-name',ride.name),parkName=el('span','parkname',PARKS.find(p=>p.key===selected).name),sub=el('span','statusline',statusText(ride));
+      const listWait=el('div','list-wait');if(ride.status==='OPERATING'&&ride.wait!==null){listWait.append(el('strong','',String(ride.wait)),document.createTextNode(' Minute Wait'));}else listWait.textContent=statusText(ride);
+      body.append(title,parkName,listWait,sub);
       const box=el('div','wait'+(ride.status==='OPERATING'&&ride.wait!==null?(ride.wait<30?' low':ride.wait<60?' mid':' high'):' nonwait'));
       if(ride.status==='OPERATING'&&ride.wait!==null){box.append(el('b','',String(ride.wait)),el('span','','minutes'));}
       else box.textContent=ride.status==='DOWN'?'Down':ride.status==='REFURBISHMENT'?'Refurb':ride.status==='CLOSED'?'Closed':'—';
       const star=el('button','star',favorites.has(ride.id)?'★':'☆');star.type='button';star.setAttribute('aria-pressed',String(favorites.has(ride.id)));star.setAttribute('aria-label',(favorites.has(ride.id)?'Remove ':'Add ')+ride.name+(favorites.has(ride.id)?' from':' to')+' favorites');
       star.addEventListener('click',()=>{favorites.has(ride.id)?favorites.delete(ride.id):favorites.add(ride.id);safeSave(STAR_KEY,[...favorites]);render();});
-      article.append(body,box,star);return article;
+      article.append(art,body,box,star);return article;
     }
     function render(){
       const park=PARKS.find(p=>p.key===selected),s=states[selected];
       document.documentElement.style.setProperty('--park',park.color);
+      document.body.classList.toggle('hotel-mode',view==='hotel');
+      document.querySelectorAll('[data-view]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.view===view)));
+      $('results').classList.toggle('list-view',view==='list');
       $('currentPark').textContent=park.name;
       document.querySelectorAll('[data-park]').forEach(btn=>{
         const on=btn.dataset.park===selected;
@@ -159,7 +317,8 @@
       if(sort==='short')filtered.sort((a,b)=>(a.wait??9999)-(b.wait??9999)||a.name.localeCompare(b.name));
       else if(sort==='long')filtered.sort((a,b)=>(b.wait??-1)-(a.wait??-1)||a.name.localeCompare(b.name));
       else filtered.sort((a,b)=>a.name.localeCompare(b.name));
-      const results=$('results');results.replaceChildren();
+      renderShowcase();
+      const results=$('results');results.hidden=view==='hotel';results.replaceChildren();
       if(!filtered.length){
         const empty=el('div','empty'),title=el('h3','',s.loading&&!s.items?'Checking the magic…':s.error&&!s.items?'The signal is resting.':onlyStars?'No favorites in this view.':query?'No matching attractions.':s.items?'No attraction reports available.':'Waiting for the first update.');
         const desc=el('p','',s.error&&!s.items?'The data service could not be reached. Try Refresh later; no wait times are being guessed.':onlyStars?'Select ☆ beside an attraction to keep it in your favorites.':query?'Try a shorter attraction name or clear the search.':s.items?'The provider may be missing reports, including when the park is closed. No data does not mean a ride is closed.':'The board will display actual reports when they arrive.');
@@ -202,7 +361,7 @@
     }
     function selectPark(key,focus=false){
       if(!PARKS.some(p=>p.key===key))return;
-      selected=key;$('search').value='';render();
+      selected=key;featuredIndex=0;$('search').value='';render();
       if(focus)document.querySelector('[data-park="'+key+'"]').focus();
     }
     document.querySelectorAll('[data-park]').forEach(btn=>{
@@ -213,6 +372,11 @@
         selectPark(event.key==='Home'?PARKS[0].key:event.key==='End'?PARKS.at(-1).key:PARKS[(index+(event.key==='ArrowLeft'?-1:1)+PARKS.length)%PARKS.length].key,true);
       });
     });
+
+    document.querySelectorAll('[data-view]').forEach(button=>button.addEventListener('click',()=>setView(button.dataset.view)));
+    $('previousRide').addEventListener('click',()=>featureStep(-1));
+    $('nextRide').addEventListener('click',()=>featureStep(1));
+    $('hopPark').addEventListener('click',()=>{const idx=PARKS.findIndex(p=>p.key===selected);selectPark(PARKS[(idx+1)%PARKS.length].key);});
     $('search').addEventListener('input',render);$('sort').addEventListener('change',render);
     $('refresh').addEventListener('click',refresh);
     $('favoritesOnly').addEventListener('click',()=>{onlyStars=!onlyStars;$('favoritesOnly').setAttribute('aria-pressed',String(onlyStars));$('favoritesOnly').textContent=onlyStars?'★ Favorites only':'☆ Favorites';render();});
@@ -228,6 +392,7 @@
     document.addEventListener('fullscreenchange',()=>{full=false;updateDisplayButton();});
     restoreCached();updateClock();render();refresh();
     setInterval(updateClock,30000);
+    setInterval(()=>{if(view==='hotel'&&document.visibilityState!=='hidden')featureStep(1);},FEATURE_MS);
     setInterval(()=>{if(document.visibilityState!=='hidden')refresh();},REFRESH_MS);
     setInterval(()=>{if(cycling&&document.visibilityState!=='hidden'){const idx=PARKS.findIndex(p=>p.key===selected);selectPark(PARKS[(idx+1)%PARKS.length].key);}},ROTATE_MS);
   })();

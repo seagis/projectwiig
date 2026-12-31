@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c151e">
+  <meta name="description" content="Park Signal by Project Wiig: an unofficial, live Walt Disney World attraction wait-time display.">
+  <title>Park Signal — Project Wiig</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0c151e;--panel:#172330;--panel2:#1d2d39;--ink:#f9f6ed;--muted:#a6b3bb;--line:rgba(222,237,242,.15);--gold:#edcb90;--park:#f5b8ca}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 83% -20%,#2a3347 0,transparent 42%),radial-gradient(ellipse at 8% 20%,#142d3b 0,transparent 42%),var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+    button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:wait}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}a{color:inherit}a:hover{color:var(--gold)}
+    .wrap{width:min(1280px,calc(100% - 56px));margin:auto}.top{display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:1px solid var(--line);gap:16px}.brand{font-weight:800;letter-spacing:.16em;font-size:12px;text-transform:uppercase;text-decoration:none;display:flex;align-items:center;gap:12px}.brandmark{height:34px;width:34px;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold);border-radius:50%;font-size:14px;letter-spacing:0}.topright{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:flex-end;color:var(--muted);font-size:12px;letter-spacing:.05em}.pill{padding:6px 11px;border:1px solid var(--line);border-radius:99px;white-space:nowrap}
+    .hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.65fr);gap:26px;padding:44px 0 30px;align-items:stretch}.kicker{font-size:11px;letter-spacing:.21em;color:var(--gold);font-weight:800;text-transform:uppercase;display:flex;gap:12px;align-items:center}.kicker:before{content:"";height:1px;width:30px;background:var(--gold)}h1{font:700 clamp(48px,6.8vw,94px)/.96 Georgia,Times New Roman,serif;letter-spacing:-.065em;margin:16px 0 20px}h1 em{font-style:italic;color:var(--gold);font-weight:400}.hero p{max-width:600px;color:var(--muted);font-size:17px;margin:0}.heroArt{min-height:246px;overflow:hidden;position:relative;border:1px solid var(--line);border-radius:18px;background:radial-gradient(circle at 51% 29%,#f4d99c 0 3%,#a3919d 5%,transparent 6%),radial-gradient(circle at 55% 37%,#304a66,transparent 42%),linear-gradient(160deg,#243a52,#16242d 75%)}.heroArt:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#f3e7cc 1px,transparent 1.5px);background-size:39px 37px;opacity:.30;transform:rotate(-8deg)}.heroArt:after{content:"";position:absolute;bottom:-50px;left:9%;height:170px;width:82%;border:1px solid #c8b594;border-bottom:0;border-radius:50% 50% 0 0;box-shadow:0 -18px 0 -17px #ebce9d,0 -37px 0 -36px #ebce9d,0 -56px 0 -55px #ebce9d,0 -76px 0 -75px #ebce9d;opacity:.8}.artTag{position:absolute;left:21px;top:20px;font:11px/1.5 monospace;letter-spacing:.13em;color:#ebd6ae}.artNumber{position:absolute;right:20px;bottom:12px;font:700 76px/.9 Georgia,serif;color:rgba(246,229,205,.11)}
+    .parkhead{display:flex;justify-content:space-between;align-items:flex-end;gap:15px;margin:10px 0 14px}.parkhead h2{font:700 27px Georgia,serif;margin:0;letter-spacing:-.04em}.minor{color:var(--muted);font-size:13px}.park-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:22px}.park-tab{min-height:79px;text-align:left;background:#182431;border:1px solid var(--line);color:var(--ink);padding:13px 16px;border-radius:13px;transition:background .15s,border-color .15s}.park-tab:hover{background:#243544}.park-tab[aria-selected="true"]{background:color-mix(in srgb,var(--park) 17%,#182431);border-color:var(--park)}.park-tab .tabname{display:block;font-weight:750;font-size:15px}.park-tab .tabmeta{display:block;font-size:12px;color:var(--muted);margin-top:4px}.park-tab[aria-selected="true"] .tabmeta{color:var(--ink)}.tabdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:5px}
+    .summary{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:12px;margin-bottom:20px}.stat{border:1px solid var(--line);background:rgba(26,40,53,.9);border-radius:14px;padding:18px 20px;min-height:116px}.stat:first-child{background:linear-gradient(130deg,color-mix(in srgb,var(--park) 17%,#172330),#172330)}.stat-label{font-size:11px;text-transform:uppercase;letter-spacing:.13em;color:var(--muted);font-weight:800}.stat-value{display:block;font:700 35px/1.2 Georgia,serif;letter-spacing:-.04em;margin:8px 0 0}.stat-value.small{font-size:21px;line-height:1.35}.stat-detail{font-size:12px;color:var(--muted);margin-top:5px}
+    .tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:16px}.tools-left,.tools-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.input{border:1px solid var(--line);border-radius:8px;background:#182531;color:var(--ink);padding:10px 12px;width:min(240px,72vw)}.action{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:10px 12px;white-space:nowrap;font-size:13px}.action:hover{background:#233340}.action[aria-pressed="true"]{background:var(--gold);color:#15202a;border-color:var(--gold)}select.action{padding-right:28px}.feedline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-bottom:16px;min-height:20px}.led{height:8px;width:8px;border-radius:50%;background:#8ccf9f;display:inline-block}.led.warn{background:#f0ba6f}.led.off{background:#db8080}.feedline strong{color:var(--ink);font-weight:650}
+    .results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:50px}.ride{position:relative;display:flex;justify-content:space-between;gap:12px;min-height:118px;background:linear-gradient(160deg,#1c2b39,#15222d);border:1px solid var(--line);border-radius:13px;padding:18px 16px;overflow:hidden}.ride::before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:var(--park);opacity:.6}.ride.favorite{border-color:rgba(237,203,144,.4)}.ridebody{min-width:0;padding-left:3px}.ride-name{font-size:15px;font-weight:750;line-height:1.3;margin:0 0 11px}.statusline{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}.wait{flex-shrink:0;text-align:center;align-self:center;min-width:75px;padding:9px 8px;border-radius:10px;border:1px solid var(--line);background:#223341}.wait b{display:block;font:700 30px/.95 Georgia,serif;letter-spacing:-.06em}.wait span{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}.wait.low{background:#23423a;border-color:#376753;color:#b9efcd}.wait.mid{background:#3c352e;border-color:#615040;color:#f4d9a4}.wait.high{background:#4b3036;border-color:#74434c;color:#ffc5c8}.wait.nonwait{min-width:84px;padding:10px 5px;font-size:12px;line-height:1.15;font-weight:700;color:#e0d6c6}.ride .star{position:absolute;right:11px;top:9px;width:24px;height:24px;border:0;background:transparent;color:#8296a4;font-size:20px;line-height:1}.ride .star[aria-pressed="true"]{color:var(--gold)}.ride .star:hover{color:var(--gold)}.wait{margin-top:13px}.empty{grid-column:1/-1;border:1px dashed var(--line);border-radius:14px;padding:40px 25px;text-align:center;color:var(--muted)}.empty h3{font:700 26px Georgia,serif;color:var(--ink);margin:0 0 8px}.empty p{margin:4px auto 0;max-width:560px}
+    .footer{padding:20px 0 32px;border-top:1px solid var(--line);display:flex;gap:18px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;color:var(--muted);font-size:12px}.footer a{color:var(--gold)}.notice{max-width:690px}.footerlinks{display:flex;gap:14px;flex-wrap:wrap}.sr{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+    body.display-mode .topright .pill,body.display-mode .tools,body.display-mode .heroArt{display:none}body.display-mode .hero{grid-template-columns:1fr;padding:18px 0}body.display-mode h1{font-size:clamp(37px,5vw,66px);margin:5px 0 10px}body.display-mode .hero p{font-size:14px}body.display-mode .ride{min-height:100px}body.display-mode .results{padding-bottom:22px}
+    @media(max-width:940px){.hero{grid-template-columns:1fr}.heroArt{display:none}.summary{grid-template-columns:repeat(2,1fr)}.results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:620px){.wrap{width:calc(100% - 32px)}.top{padding:16px 0}.topright{gap:6px}.hero{padding:30px 0 22px}h1{font-size:52px}.hero p{font-size:15px}.park-tabs{grid-template-columns:repeat(2,1fr);gap:8px}.park-tab{min-height:70px;padding:10px 12px}.summary{gap:8px}.stat{padding:13px;min-height:97px}.stat-value{font-size:28px}.stat-value.small{font-size:18px}.results{grid-template-columns:1fr}.tools{align-items:stretch}.tools-left,.tools-right{width:100%}.input{flex:1;width:0}.ride{min-height:101px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.park-tab{transition:none}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="https://projectwiig.com/" aria-label="Project Wiig home"><span class="brandmark" aria-hidden="true">PW</span><span>Project Wiig <span style="color:var(--gold)">/</span> Park Signal</span></a>
+      <div class="topright"><span id="orlandoClock" aria-label="Current Orlando time">Orlando time · —</span><span class="pill">Unofficial fan project</span></div>
+    </header>
+    <main>
+      <section class="hero" aria-label="Introduction">
+        <div>
+          <div class="kicker">A little window into Walt Disney World</div>
+          <h1>Wish you<br>were <em>here.</em></h1>
+          <p>Four parks, one board, and a little everyday magic. See the latest reported standby waits, save favorite attractions, and turn your screen into a park-side display.</p>
+        </div>
+        <div class="heroArt" aria-hidden="true"><span class="artTag">THE MAGIC IS OUT THERE<br>28° 24′ N / 81° 35′ W</span><span class="artNumber">04</span></div>
+      </section>
+      <section aria-labelledby="parkHeading">
+        <div class="parkhead"><h2 id="parkHeading">Choose your park</h2><span class="minor" id="parkHint">Walt Disney World · Orlando, Florida</span></div>
+        <div class="park-tabs" role="tablist" aria-label="Walt Disney World theme parks">
+          <button class="park-tab" type="button" role="tab" data-park="mk" aria-selected="true"><span class="tabname">Magic Kingdom</span><span class="tabmeta" data-count="mk">Checking feed…</span></button>
+          <button class="park-tab" type="button" role="tab" data-park="epcot" aria-selected="false"><span class="tabname">EPCOT</span><span class="tabmeta" data-count="epcot">Checking feed…</span></button>
+          <button class="park-tab" type="button" role="tab" data-park="hs" aria-selected="false"><span class="tabname">Hollywood Studios</span><span class="tabmeta" data-count="hs">Checking feed…</span></button>
+          <button class="park-tab" type="button" role="tab" data-park="ak" aria-selected="false"><span class="tabname">Animal Kingdom</span><span class="tabmeta" data-count="ak">Checking feed…</span></button>
+        </div>
+        <div class="summary" aria-label="Selected park summary">
+          <div class="stat"><div class="stat-label">Currently viewing</div><strong id="currentPark" class="stat-value small">Magic Kingdom</strong><div class="stat-detail">Standby waits &amp; ride status</div></div>
+          <div class="stat"><div class="stat-label">Operating</div><strong id="openCount" class="stat-value">—</strong><div class="stat-detail">Reported attractions</div></div>
+          <div class="stat"><div class="stat-label">Typical wait</div><strong id="medianWait" class="stat-value">—</strong><div class="stat-detail">Median posted minutes</div></div>
+          <div class="stat"><div class="stat-label">Unavailable</div><strong id="downCount" class="stat-value">—</strong><div class="stat-detail">Down / refurbishment</div></div>
+        </div>
+        <div class="tools" aria-label="Display controls">
+          <div class="tools-left">
+            <label for="search" class="sr">Search attractions</label>
+            <input id="search" class="input" type="search" placeholder="Find an attraction…" autocomplete="off">
+            <label for="sort" class="sr">Sort attractions</label>
+            <select id="sort" class="action" aria-label="Sort attractions"><option value="name">A–Z</option><option value="short">Shortest wait</option><option value="long">Longest wait</option></select>
+          </div>
+          <div class="tools-right">
+            <button id="favoritesOnly" class="action" type="button" aria-pressed="false">☆ Favorites</button>
+            <button id="cycle" class="action" type="button" aria-pressed="false">↻ Cycle parks</button>
+            <button id="display" class="action" type="button" aria-pressed="false">▣ Display mode</button>
+            <button id="refresh" class="action" type="button">Refresh</button>
+          </div>
+        </div>
+        <div id="feedStatus" class="feedline" role="status" aria-live="polite"><span class="led warn" aria-hidden="true"></span><strong>Connecting to attraction feed…</strong></div>
+        <div id="results" class="results" aria-label="Attraction wait times" aria-live="off">
+          <div class="empty"><h3>One moment of anticipation…</h3><p>Requesting the latest park information. There are no sample or invented wait times on this board.</p></div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <div class="notice"><strong style="color:var(--ink)">A Project Wiig experiment.</strong> This is an unofficial fan-made display, not affiliated with or endorsed by Disney. Waits are estimates provided by a third party; missing data never means a ride is closed. Times are shown in Orlando local time.</div>
+      <div class="footerlinks"><a href="https://www.themeparks.wiki/" target="_blank" rel="noopener noreferrer">Powered by ThemeParks.wiki</a><a href="https://api.themeparks.wiki/docs/v1" target="_blank" rel="noopener noreferrer">Data documentation</a><a href="https://projectwiig.com/">Project Wiig</a></div>
+    </footer>
+  </div>
+  <script>
+  (() => {
+    'use strict';
+    const PARKS=[
+      {key:'mk',name:'Magic Kingdom',id:'75ea578a-adc8-4116-a54d-dccb60765ef9',color:'#f5b8ca'},
+      {key:'epcot',name:'EPCOT',id:'47f90d2c-e191-4239-a466-5892ef59a88b',color:'#a3cefa'},
+      {key:'hs',name:'Hollywood Studios',id:'288747d1-8b4f-4a64-867e-ea7c9b27bad8',color:'#f6cf9b'},
+      {key:'ak',name:'Animal Kingdom',id:'1c84a229-8862-4648-9c71-378ddd2c7693',color:'#a4dab7'}
+    ];
+    const REFRESH_MS=5*60*1000, ROTATE_MS=25*1000, CACHE_KEY='pw-park-signal-cache-v1', STAR_KEY='pw-park-signal-favorites-v1';
+    const $=id=>document.getElementById(id);
+    const store=()=>{try{return window.localStorage}catch{return null}};
+    const safeLoad=(key,fallback)=>{try{const value=store()?.getItem(key);return value?JSON.parse(value):fallback}catch{return fallback}};
+    const safeSave=(key,obj)=>{try{store()?.setItem(key,JSON.stringify(obj))}catch{}};
+    const states=Object.fromEntries(PARKS.map(p=>[p.key,{items:null,updated:0,error:'',loading:false}]));
+    let selected='mk', favorites=new Set(Array.isArray(safeLoad(STAR_KEY,[]))?safeLoad(STAR_KEY,[]):[]), onlyStars=false,cycling=false,full=false,refreshing=false;
+    const clockFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+    const updateFmt=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+    function updateClock(){ $('orlandoClock').textContent='Orlando · '+clockFmt.format(new Date()); }
+    function dataRows(key){return states[key].items??[];}
+    function standby(entry){const n=entry?.queue?.STANDBY?.waitTime;return Number.isFinite(n)&&n>=0?n:null;}
+    function parseRow(row){
+      if(!row||typeof row!=='object'||typeof row.name!=='string'||typeof row.id!=='string')return null;
+      return {id:row.id,name:row.name,status:String(row.status||'UNKNOWN'),type:row.entityType||'',wait:standby(row)};
+    }
+    function availableEntries(key){return dataRows(key).filter(r=>r.type==='ATTRACTION');}
+    function median(nums){if(!nums.length)return null;const a=nums.slice().sort((x,y)=>x-y),i=Math.floor(a.length/2);return Math.round(a.length%2?a[i]:(a[i-1]+a[i])/2);}
+    function statusText(r){
+      if(r.status==='OPERATING')return r.wait!==null?'Operating':'No posted wait';
+      if(r.status==='DOWN')return 'Temporarily down';
+      if(r.status==='REFURBISHMENT')return 'Refurbishment';
+      if(r.status==='CLOSED')return 'Closed';
+      return 'Status unknown';
+    }
+    function ageText(ts){
+      if(!ts)return 'Unknown';
+      const mins=Math.max(0,Math.floor((Date.now()-ts)/60000));
+      return mins<1?'just now':mins===1?'1 minute ago':mins<60?mins+' minutes ago':mins<1440?Math.floor(mins/60)+' hours ago':Math.floor(mins/1440)+' days ago';
+    }
+    function renderStatus(){
+      const s=states[selected],line=$('feedStatus');line.replaceChildren();
+      const dot=document.createElement('span');dot.className='led '+(s.loading?'warn':s.error?'off':s.updated&&Date.now()-s.updated<REFRESH_MS*2?'':'warn');dot.setAttribute('aria-hidden','true');
+      const msg=document.createElement('strong');
+      msg.textContent=s.loading?'Checking '+PARKS.find(p=>p.key===selected).name+'…':s.error?(s.items?'Live feed unavailable · showing a saved snapshot':'Live feed unavailable · no current data'):(s.items?'Latest reported data received':'No data received yet');
+      line.append(dot,msg);
+      if(s.updated){const span=document.createElement('span');span.textContent=' · '+updateFmt.format(new Date(s.updated))+' ('+ageText(s.updated)+')';line.append(span);}
+      if(s.error){const span=document.createElement('span');span.textContent=' · '+s.error;line.append(span);}
+    }
+    function el(tag,className,text){const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node;}
+    function renderCard(ride){
+      const article=el('article','ride'+(favorites.has(ride.id)?' favorite':''));article.setAttribute('aria-label',ride.name);
+      const body=el('div','ridebody'),title=el('h3','ride-name',ride.name),sub=el('span','statusline',statusText(ride));
+      body.append(title,sub);
+      const box=el('div','wait'+(ride.status==='OPERATING'&&ride.wait!==null?(ride.wait<30?' low':ride.wait<60?' mid':' high'):' nonwait'));
+      if(ride.status==='OPERATING'&&ride.wait!==null){box.append(el('b','',String(ride.wait)),el('span','','minutes'));}
+      else box.textContent=ride.status==='DOWN'?'Down':ride.status==='REFURBISHMENT'?'Refurb':ride.status==='CLOSED'?'Closed':'—';
+      const star=el('button','star',favorites.has(ride.id)?'★':'☆');star.type='button';star.setAttribute('aria-pressed',String(favorites.has(ride.id)));star.setAttribute('aria-label',(favorites.has(ride.id)?'Remove ':'Add ')+ride.name+(favorites.has(ride.id)?' from':' to')+' favorites');
+      star.addEventListener('click',()=>{favorites.has(ride.id)?favorites.delete(ride.id):favorites.add(ride.id);safeSave(STAR_KEY,[...favorites]);render();});
+      article.append(body,box,star);return article;
+    }
+    function render(){
+      const park=PARKS.find(p=>p.key===selected),s=states[selected];
+      document.documentElement.style.setProperty('--park',park.color);
+      $('currentPark').textContent=park.name;
+      document.querySelectorAll('[data-park]').forEach(btn=>{
+        const on=btn.dataset.park===selected;
+        btn.setAttribute('aria-selected',String(on));btn.tabIndex=on?0:-1;
+      });
+      PARKS.forEach(p=>{
+        const state=states[p.key],count=document.querySelector('[data-count="'+p.key+'"]');
+        const available=availableEntries(p.key),operating=available.filter(r=>r.status==='OPERATING').length;
+        count.textContent=state.loading?'Refreshing…':state.items?operating+' reporting open':state.error?'Unavailable':'Awaiting data';
+      });
+      const rows=availableEntries(selected),operating=rows.filter(r=>r.status==='OPERATING'),waits=operating.map(r=>r.wait).filter(n=>n!==null);
+      $('openCount').textContent=s.items?String(operating.length):'—';
+      $('medianWait').textContent=s.items?(median(waits)===null?'—':String(median(waits))):'—';
+      $('downCount').textContent=s.items?String(rows.filter(r=>['DOWN','REFURBISHMENT'].includes(r.status)).length):'—';
+      const query=$('search').value.trim().toLocaleLowerCase(),sort=$('sort').value;
+      let filtered=rows.filter(r=>(!onlyStars||favorites.has(r.id))&&(!query||r.name.toLocaleLowerCase().includes(query)));
+      if(sort==='short')filtered.sort((a,b)=>(a.wait??9999)-(b.wait??9999)||a.name.localeCompare(b.name));
+      else if(sort==='long')filtered.sort((a,b)=>(b.wait??-1)-(a.wait??-1)||a.name.localeCompare(b.name));
+      else filtered.sort((a,b)=>a.name.localeCompare(b.name));
+      const results=$('results');results.replaceChildren();
+      if(!filtered.length){
+        const empty=el('div','empty'),title=el('h3','',s.loading&&!s.items?'Checking the magic…':s.error&&!s.items?'The signal is resting.':onlyStars?'No favorites in this view.':query?'No matching attractions.':s.items?'No attraction reports available.':'Waiting for the first update.');
+        const desc=el('p','',s.error&&!s.items?'The data service could not be reached. Try Refresh later; no wait times are being guessed.':onlyStars?'Select ☆ beside an attraction to keep it in your favorites.':query?'Try a shorter attraction name or clear the search.':s.items?'The provider may be missing reports, including when the park is closed. No data does not mean a ride is closed.':'The board will display actual reports when they arrive.');
+        empty.append(title,desc);results.append(empty);
+      }else{const fragment=document.createDocumentFragment();filtered.forEach(r=>fragment.append(renderCard(r)));results.append(fragment);}
+      renderStatus();
+    }
+    function restoreCached(){
+      const cache=safeLoad(CACHE_KEY,null);
+      if(!cache||typeof cache!=='object')return;
+      PARKS.forEach(p=>{
+        const item=cache[p.key];
+        if(item&&Array.isArray(item.items)&&Number.isFinite(item.updated)){
+          states[p.key].items=item.items.map(parseRow).filter(Boolean);
+          states[p.key].updated=item.updated;
+          states[p.key].error='Saved snapshot, not live';
+        }
+      });
+    }
+    function cacheData(){const data={};PARKS.forEach(p=>{const s=states[p.key];if(s.items)data[p.key]={items:s.items,updated:s.updated};});safeSave(CACHE_KEY,data);}
+    async function loadPark(park){
+      const s=states[park.key];s.loading=true;render();
+      try{
+        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+        let response;
+        try{response=await fetch('https://api.themeparks.wiki/v1/entity/'+park.id+'/live',{signal:controller.signal,cache:'no-store'});}finally{clearTimeout(timer);}
+        if(!response.ok)throw Error('HTTP '+response.status);
+        const payload=await response.json();
+        if(!payload||!Array.isArray(payload.liveData))throw Error('Unexpected feed format');
+        s.items=payload.liveData.map(parseRow).filter(Boolean);
+        s.updated=Date.now();s.error='';cacheData();
+      }catch(err){s.error=err?.name==='AbortError'?'Request timed out':err instanceof TypeError?'Network or browser access blocked':String(err?.message||'Connection error');}
+      finally{s.loading=false;render();}
+    }
+    async function refresh(){
+      if(refreshing)return;
+      refreshing=true;$('refresh').disabled=true;
+      try{await Promise.all(PARKS.map(loadPark));}
+      finally{refreshing=false;$('refresh').disabled=false;render();}
+    }
+    function selectPark(key,focus=false){
+      if(!PARKS.some(p=>p.key===key))return;
+      selected=key;$('search').value='';render();
+      if(focus)document.querySelector('[data-park="'+key+'"]').focus();
+    }
+    document.querySelectorAll('[data-park]').forEach(btn=>{
+      btn.addEventListener('click',()=>selectPark(btn.dataset.park));
+      btn.addEventListener('keydown',event=>{
+        if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+        event.preventDefault();const index=PARKS.findIndex(p=>p.key===selected);
+        selectPark(event.key==='Home'?PARKS[0].key:event.key==='End'?PARKS.at(-1).key:PARKS[(index+(event.key==='ArrowLeft'?-1:1)+PARKS.length)%PARKS.length].key,true);
+      });
+    });
+    $('search').addEventListener('input',render);$('sort').addEventListener('change',render);
+    $('refresh').addEventListener('click',refresh);
+    $('favoritesOnly').addEventListener('click',()=>{onlyStars=!onlyStars;$('favoritesOnly').setAttribute('aria-pressed',String(onlyStars));$('favoritesOnly').textContent=onlyStars?'★ Favorites only':'☆ Favorites';render();});
+    $('cycle').addEventListener('click',()=>{cycling=!cycling;$('cycle').setAttribute('aria-pressed',String(cycling));$('cycle').textContent=cycling?'↻ Cycling parks':'↻ Cycle parks';});
+    $('display').addEventListener('click',async()=>{
+      if(!full&&document.documentElement.requestFullscreen){
+        try{await document.documentElement.requestFullscreen();}catch{full=true;document.body.classList.add('display-mode');}
+      }else if(document.fullscreenElement){try{await document.exitFullscreen();}catch{}}
+      else{full=!full;document.body.classList.toggle('display-mode',full);}
+      updateDisplayButton();
+    });
+    function updateDisplayButton(){const on=full||!!document.fullscreenElement;$('display').setAttribute('aria-pressed',String(on));$('display').textContent=on?'▣ Exit display':'▣ Display mode';document.body.classList.toggle('display-mode',on);}
+    document.addEventListener('fullscreenchange',()=>{full=false;updateDisplayButton();});
+    restoreCached();updateClock();render();refresh();
+    setInterval(updateClock,30000);
+    setInterval(()=>{if(document.visibilityState!=='hidden')refresh();},REFRESH_MS);
+    setInterval(()=>{if(cycling&&document.visibilityState!=='hidden'){const idx=PARKS.findIndex(p=>p.key===selected);selectPark(PARKS[(idx+1)%PARKS.length].key);}},ROTATE_MS);
+  })();
+  </script>
+</body>
+</html>
